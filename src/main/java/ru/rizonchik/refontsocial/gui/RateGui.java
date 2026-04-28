@@ -8,6 +8,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import ru.rizonchik.refontsocial.RefontSocial;
 import ru.rizonchik.refontsocial.service.ReputationService;
 import ru.rizonchik.refontsocial.storage.model.PlayerRep;
+import ru.rizonchik.refontsocial.util.Colors;
 import ru.rizonchik.refontsocial.util.ItemUtil;
 import ru.rizonchik.refontsocial.util.NumberUtil;
 
@@ -24,12 +25,12 @@ public final class RateGui extends AbstractGui {
         this.plugin = plugin;
         this.service = service;
         this.target = target;
-        this.targetName = targetName != null ? targetName : "Игрок";
+        this.targetName = targetName != null ? targetName : Colors.guiText(plugin, "text.playerFallback", "Player");
     }
 
     @Override
     public void open(Player player) {
-        String title = plugin.getConfig().getString("gui.rate.title", "Оценка");
+        String title = Colors.color(plugin.getConfig().getString("gui.rate.title", "Rate"));
         int size = plugin.getConfig().getInt("gui.rate.size", 27);
         if (size < 9) size = 27;
         if (size % 9 != 0) size = 27;
@@ -39,7 +40,7 @@ public final class RateGui extends AbstractGui {
         ItemStack loading = new ItemStack(Material.PAPER);
         ItemMeta meta = loading.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName("§fЗагрузка...");
+            meta.setDisplayName(Colors.guiText(plugin, "text.loading", "&fLoading..."));
             loading.setItemMeta(meta);
         }
 

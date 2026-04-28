@@ -5,6 +5,7 @@ import org.bukkit.OfflinePlayer;
 import ru.rizonchik.refontsocial.RefontSocial;
 import ru.rizonchik.refontsocial.storage.TopCategory;
 import ru.rizonchik.refontsocial.storage.model.PlayerRep;
+import ru.rizonchik.refontsocial.util.Colors;
 import ru.rizonchik.refontsocial.util.NumberUtil;
 
 import java.util.List;
@@ -44,7 +45,7 @@ public final class ReputationExpansion extends PlaceholderExpansion {
         if (params == null) return null;
 
         String p = params.toLowerCase(Locale.ROOT).trim();
-        String notFound = plugin.getConfig().getString("placeholders.notFound", "не найден");
+        String notFound = plugin.getConfig().getString("placeholders.notFound", "not found");
 
         if (player == null || player.getUniqueId() == null) {
             return notFound;
@@ -53,7 +54,7 @@ public final class ReputationExpansion extends PlaceholderExpansion {
         UUID uuid = player.getUniqueId();
 
         if (p.equals("score") || p.equals("likes") || p.equals("dislikes") || p.equals("votes") || p.equals("rank")) {
-            PlayerRep rep = plugin.getReputationService().getOrCreate(uuid, player.getName() != null ? player.getName() : "Игрок");
+            PlayerRep rep = plugin.getReputationService().getOrCreate(uuid, player.getName() != null ? player.getName() : Colors.guiText(plugin, "text.playerFallback", "Player"));
 
             if (p.equals("score")) return NumberUtil.formatScore(plugin, rep.getScore());
             if (p.equals("likes")) return String.valueOf(rep.getLikes());

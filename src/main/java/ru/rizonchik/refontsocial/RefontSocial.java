@@ -30,10 +30,10 @@ public final class RefontSocial extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        YamlUtil.saveResourceIfNotExists(this, "messages.yml");
-        YamlUtil.saveResourceIfNotExists(this, "gui.yml");
-        YamlUtil.saveResourceIfNotExists(this, "tags.yml");
+        YamlUtil.migrateResource(this, "config.yml");
+        YamlUtil.migrateResource(this, "messages.yml");
+        YamlUtil.migrateResource(this, "gui.yml");
+        YamlUtil.migrateResource(this, "tags.yml");
 
         reloadPlugin();
 
@@ -89,6 +89,10 @@ public final class RefontSocial extends JavaPlugin {
     }
 
     public void reloadPlugin() {
+        YamlUtil.migrateResource(this, "config.yml");
+        YamlUtil.migrateResource(this, "messages.yml");
+        YamlUtil.migrateResource(this, "gui.yml");
+        YamlUtil.migrateResource(this, "tags.yml");
         reloadConfig();
 
         String storageTypeStr = getConfig().getString("storage.type", "YAML")
@@ -168,18 +172,6 @@ public final class RefontSocial extends JavaPlugin {
 
         reputationService = new ReputationService(this, storage);
         guiService = new GuiService(this, reputationService);
-
-        Bukkit.getScheduler().runTask(this, () -> {
-            final java.util.List<org.bukkit.entity.Player> online = new java.util.ArrayList<>(Bukkit.getOnlinePlayers());
-            Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
-                for (org.bukkit.entity.Player p : online) {
-                    try {
-                        storage.markSeen(p.getUniqueId(), p.getName(), null);
-                    } catch (Throwable ignored) {
-                    }
-                }
-            });
-        });
 
         getServer().getPluginManager().registerEvents(guiService, this);
 

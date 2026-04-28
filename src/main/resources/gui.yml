@@ -1,87 +1,114 @@
 items:
   filler:
     material: BLACK_STAINED_GLASS_PANE
-    name: " "
+    name: ' '
 
   back:
     material: ARROW
-    name: "§fНазад"
+    name: '§fНазад'
     lore:
-      - "§7Вернуться"
+      - '§7Вернуться'
 
   next:
     material: ARROW
-    name: "§fВперёд"
+    name: '§fВперёд'
     lore:
-      - "§7Следующая страница"
+      - '§7Следующая страница'
 
   like:
     material: LIME_DYE
-    name: "§aЛайк"
+    name: '§aЛайк'
     lore:
-      - "§7Поставить лайк игроку"
-      - "§7Текущий: §f%score%"
+      - '§7Поставить лайк игроку'
+      - '§7Текущий: §f%score%'
 
   dislike:
     material: RED_DYE
-    name: "§cДизлайк"
+    name: '§cДизлайк'
     lore:
-      - "§7Поставить дизлайк игроку"
-      - "§7Текущий: §f%score%"
+      - '§7Поставить дизлайк игроку'
+      - '§7Текущий: §f%score%'
 
   info:
     material: PAPER
-    name: "§fИнформация"
+    name: '§fИнформация'
     lore:
-      - "§7Игрок: §f%target%"
-      - "§7Рейтинг: §f%score%"
-      - "§7Лайки: §a%likes%"
-      - "§7Дизлайки: §c%dislikes%"
-      - "§7Голосов: §f%votes%"
+      - '§7Игрок: §f%target%'
+      - '§7Рейтинг: §f%score%'
+      - '§7Лайки: §a%likes%'
+      - '§7Дизлайки: §c%dislikes%'
+      - '§7Голосов: §f%votes%'
 
-profile_info:
-  material: PAPER
-  name: "§fПрофиль §7— §f%target%"
-  lore:
-    - "§7Рейтинг: §f%score% §7(место: §f%rank%§7)"
-    - "§7Лайки: §a%likes% §7/ Дизлайки: §c%dislikes%"
-    - "§7Голосов: §f%votes%"
-    - ""
-    - "§7Топ теги:"
-    - "%tags%"
+  top_entry:
+    material: PLAYER_HEAD
+    name: '§f#%place% §7— §f%target%'
+    lore:
+      - '§7Рейтинг: §f%score%'
+      - '§7Лайки: §a%likes% §7/ Дизлайки: §c%dislikes%'
+      - '§7Голосов: §f%votes%'
+      - ''
+      - '§eНажми, чтобы оценить'
+
+  category_top_entry:
+    material: PLAYER_HEAD
+    name: '§f#%place% §7— §f%target%'
+    lore:
+      - '§7Категория: §f%category%'
+      - '§7Рейтинг: §f%score%'
+      - '§7Лайки: §a%likes% §7/ Дизлайки: §c%dislikes%'
+      - '§7Голосов: §f%votes%'
+      - ''
+      - '§eНажми, чтобы открыть профиль'
+
+  profile_info:
+    material: PLAYER_HEAD
+    name: '§fПрофиль §7— §f%target%'
+    lore:
+      - '§7Рейтинг: §f%score% §7(место: §f%rank%§7)'
+      - '§7Лайки: §a%likes% §7/ Дизлайки: §c%dislikes%'
+      - '§7Голосов: §f%votes%'
+      - ''
+      - '§7Топ теги:'
+      - '%tags%'
 
   profile_history:
     material: BOOK
-    name: "§fИстория"
+    name: '§fИстория оценок'
     lore:
-      - "§7Последние оценки (до %limit%):"
-
-  category_score:
-    material: NETHER_STAR
-    name: "§fТоп по рейтингу"
-    lore:
-      - "§7Сортировка по score"
-
-  category_likes:
-    material: LIME_DYE
-    name: "§fСамый полезный"
-    lore:
-      - "§7Сортировка по лайкам"
-
-  category_dislikes:
-    material: RED_DYE
-    name: "§fСамый токсичный"
-    lore:
-      - "§7Сортировка по дизлайкам"
-
-  category_votes:
-    material: MAP
-    name: "§fСамый обсуждаемый"
-    lore:
-      - "§7Сортировка по голосам"
+      - '§7Последние %limit% событий:'
+      - ''
+      - '%entries%'
 
   reason_tag:
     material: NAME_TAG
-    name: "%reason%"
+    name: '%reason%'
     lore:
-      - "§7Нажми, чтобы выбрать"
+      - '§7Нажми, чтобы выбрать'
+
+text:
+  loading: '§fЗагрузка...'
+  loadingProfile: '§fЗагрузка профиля...'
+  playerFallback: 'Игрок'
+  reasonFallbackName: '§f%reason%'
+  reasonExtraLore:
+    - '§7Игрок: §f%target%'
+    - '§7Оценка: %vote_type%'
+  voteTypes:
+    like: '§aлайк'
+    dislike: '§cдизлайк'
+  categories:
+    score: 'Рейтинг'
+    likes: 'Лайки'
+    dislikes: 'Дизлайки'
+    votes: 'Голоса'
+  tags:
+    empty: '§8• §7нет'
+    entry: '§8• §f%tag% §8x§7%count%'
+  history:
+    dateFormat: 'dd.MM HH:mm'
+    empty: '§8• §7пусто'
+    noReason: 'без причины'
+    likeSign: '§a+§7'
+    dislikeSign: '§c-§7'
+    entryWithVoter: '§8• §7%time% %sign% §f%voter% §8— §f%reason%'
+    entryAnonymous: '§8• §7%time% %sign% §8— §f%reason%'

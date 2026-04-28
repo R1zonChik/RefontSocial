@@ -4,8 +4,13 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public final class YamlUtil {
 
@@ -20,6 +25,63 @@ public final class YamlUtil {
         File f = new File(plugin.getDataFolder(), name);
         if (!f.exists()) {
             plugin.saveResource(name, false);
+        }
+    }
+
+    public static void migrateResource(JavaPlugin plugin, String name) {
+        File file = new File(plugin.getDataFolder(), name);
+        if (!file.exists()) {
+            plugin.saveResource(name, false);
+            return;
+        }
+
+        YamlConfiguration current = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration defaults = loadResource(name);
+        if (defaults == null || !hasMissingKeys(current, defaults)) {
+            return;
+        }
+
+        backup(file);
+
+        YamlConfiguration merged = loadResource(name);
+        if (merged == null) {
+            return;
+        }
+
+        for (String key : current.getKeys(true)) {
+            if (current.isConfigurationSection(key)) {
+                continue;
+            }
+            merged.set(key, current.get(key));
+        }
+
+        save(file, merged);
+    }
+
+    private static boolean hasMissingKeys(YamlConfiguration current, YamlConfiguration defaults) {
+        for (String key : defaults.getKeys(true)) {
+            if (defaults.isConfigurationSection(key)) {
+                continue;
+            }
+            if (!current.contains(key)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void backup(File file) {
+        try {
+            File folder = new File(file.getParentFile(), "backups");
+            if (!folder.exists()) {
+                folder.mkdirs();
+            }
+
+            String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date());
+            File backup = new File(folder, file.getName() + "." + stamp + ".bak");
+            Files.copy(file.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -58,39 +120,31 @@ public final class YamlUtil {
 
         try {
             if (file.getName().equalsIgnoreCase("messages.yml")) {
-                InputStreamReader reader = new InputStreamReader(
-                        YamlUtil.class.getClassLoader().getResourceAsStream("messages.yml"),
-                        StandardCharsets.UTF_8
-                );
-                if (reader != null) {
-                    YamlConfiguration def = YamlConfiguration.loadConfiguration(reader);
-                    cfg.setDefaults(def);
-                }
+                YamlConfiguration def = loadResource("messages.yml");
+                if (def != null) cfg.setDefaults(def);
             }
             if (file.getName().equalsIgnoreCase("gui.yml")) {
-                InputStreamReader reader = new InputStreamReader(
-                        YamlUtil.class.getClassLoader().getResourceAsStream("gui.yml"),
-                        StandardCharsets.UTF_8
-                );
-                if (reader != null) {
-                    YamlConfiguration def = YamlConfiguration.loadConfiguration(reader);
-                    cfg.setDefaults(def);
-                }
+                YamlConfiguration def = loadResource("gui.yml");
+                if (def != null) cfg.setDefaults(def);
             }
             if (file.getName().equalsIgnoreCase("tags.yml")) {
-                InputStreamReader reader = new InputStreamReader(
-                        YamlUtil.class.getClassLoader().getResourceAsStream("tags.yml"),
-                        StandardCharsets.UTF_8
-                );
-                if (reader != null) {
-                    YamlConfiguration def = YamlConfiguration.loadConfiguration(reader);
-                    cfg.setDefaults(def);
-                }
+                YamlConfiguration def = loadResource("tags.yml");
+                if (def != null) cfg.setDefaults(def);
             }
         } catch (Exception ignored) {
         }
 
         return cfg;
+    }
+
+    private static YamlConfiguration loadResource(String name) {
+        InputStream stream = YamlUtil.class.getClassLoader().getResourceAsStream(name);
+        if (stream == null) {
+            return null;
+        }
+
+        InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
+        return YamlConfiguration.loadConfiguration(reader);
     }
 
     public static void save(File file, YamlConfiguration cfg) {

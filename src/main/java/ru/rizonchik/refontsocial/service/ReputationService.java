@@ -212,7 +212,7 @@ public final class ReputationService {
         if (viewer == null || target == null) return;
 
         UUID viewerId = viewer.getUniqueId();
-        String targetDisplay = targetName != null ? targetName : "Игрок";
+        String targetDisplay = targetName != null ? targetName : Colors.guiText(plugin, "text.playerFallback", "Player");
 
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             PlayerRep rep = getOrCreate(target, targetDisplay);
@@ -453,11 +453,11 @@ public final class ReputationService {
     }
 
     public void voteWithReason(Player voter, UUID target, String targetName, boolean like, String reasonTagKey) {
-        voteAsync(voter, target, targetName, like, reasonTagKey, "Игрок");
+        voteAsync(voter, target, targetName, like, reasonTagKey, Colors.guiText(plugin, "text.playerFallback", "Player"));
     }
 
     public void vote(Player voter, UUID target, String targetName, boolean like) {
-        voteAsync(voter, target, targetName, like, null, "Игрок");
+        voteAsync(voter, target, targetName, like, null, Colors.guiText(plugin, "text.playerFallback", "Player"));
     }
 
     private String safeName(UUID uuid, String name) {

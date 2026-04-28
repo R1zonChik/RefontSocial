@@ -267,7 +267,7 @@ public abstract class SqlStorage implements Storage {
                     clearVote(c, voter, target, timeMillis);
                     updateCounters(c, target, value == 1 ? -1 : 0, value == 0 ? -1 : 0);
                     addTagCount(c, target, existingReason, -1);
-                    insertVoteLog(c, target, voter, null, value, "(removed)", timeMillis);
+                    insertVoteLog(c, target, voter, null, value, null, timeMillis);
                     result = VoteResult.REMOVED;
                 } else {
                     upsertVote(c, voter, target, value, timeMillis, reason);

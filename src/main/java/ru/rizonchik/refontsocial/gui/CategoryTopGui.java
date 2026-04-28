@@ -11,6 +11,7 @@ import ru.rizonchik.refontsocial.RefontSocial;
 import ru.rizonchik.refontsocial.service.ReputationService;
 import ru.rizonchik.refontsocial.storage.TopCategory;
 import ru.rizonchik.refontsocial.storage.model.PlayerRep;
+import ru.rizonchik.refontsocial.util.Colors;
 import ru.rizonchik.refontsocial.util.ItemUtil;
 import ru.rizonchik.refontsocial.util.NumberUtil;
 
@@ -38,8 +39,8 @@ public final class CategoryTopGui extends AbstractGui {
 
     @Override
     public void open(Player player) {
-        String titleTpl = plugin.getConfig().getString("gui.categoryTop.title", "Топ • %category%");
-        String title = titleTpl.replace("%category%", categoryRu(category));
+        String titleTpl = plugin.getConfig().getString("gui.categoryTop.title", "Top: %category%");
+        String title = Colors.color(titleTpl.replace("%category%", categoryText(category)));
 
         int size = plugin.getConfig().getInt("gui.categoryTop.size", 54);
         if (size < 9) size = 54;
@@ -53,7 +54,7 @@ public final class CategoryTopGui extends AbstractGui {
         ItemStack loading = new ItemStack(Material.PAPER);
         ItemMeta meta = loading.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName("§fЗагрузка...");
+            meta.setDisplayName(Colors.guiText(plugin, "text.loading", "&fLoading..."));
             loading.setItemMeta(meta);
         }
         inventory.setItem(22, loading);
@@ -66,9 +67,10 @@ public final class CategoryTopGui extends AbstractGui {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             int pageSize = plugin.getConfig().getInt("gui.categoryTop.pageSize", 45);
             if (pageSize < 1) pageSize = 45;
+            int contentSlots = Math.min(pageSize, Math.max(0, inventory.getSize() - 9));
 
-            int offset = (page - 1) * pageSize;
-            List<PlayerRep> top = service.getTopCached(category, pageSize, offset);
+            int offset = (page - 1) * contentSlots;
+            List<PlayerRep> top = service.getTopCached(category, contentSlots, offset);
             List<String> names = new ArrayList<>(top.size());
 
             for (PlayerRep rep : top) {
@@ -88,35 +90,43 @@ public final class CategoryTopGui extends AbstractGui {
                 if (player.getOpenInventory().getTopInventory() == null) return;
                 if (!player.getOpenInventory().getTopInventory().equals(inventory)) return;
 
-                for (int i = 0; i < 45; i++) inventory.setItem(i, null);
+                for (int i = 0; i < contentSlots; i++) inventory.setItem(i, null);
                 slotTargets.clear();
                 slotNames.clear();
 
-                for (int i = 0; i < top.size() && i < 45; i++) {
+                for (int i = 0; i < top.size() && i < contentSlots; i++) {
                     PlayerRep rep = top.get(i);
 
-                    ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-                    SkullMeta sm = (SkullMeta) head.getItemMeta();
-
                     String name = names.size() > i ? names.get(i) : rep.getUuid().toString().substring(0, 8);
+                    String place = String.valueOf(offset + i + 1);
+                    String score = NumberUtil.formatScore(plugin, rep.getScore());
+                    String likes = String.valueOf(rep.getLikes());
+                    String dislikes = String.valueOf(rep.getDislikes());
+                    String votes = String.valueOf(rep.getVotes());
 
-                    sm.setDisplayName("§f#" + (offset + i + 1) + " §7— §f" + name);
-
-                    List<String> lore = new ArrayList<>();
-                    lore.add("§7Рейтинг: §f" + NumberUtil.formatScore(plugin, rep.getScore()));
-                    lore.add("§7Лайки: §a" + rep.getLikes() + " §7/ Дизлайки: §c" + rep.getDislikes());
-                    lore.add("§7Голосов: §f" + rep.getVotes());
-                    lore.add("");
-                    lore.add("§eНажми: открыть профиль");
-                    sm.setLore(lore);
-
-                    try {
-                        OfflinePlayer off = Bukkit.getOfflinePlayer(rep.getUuid());
-                        sm.setOwningPlayer(off);
-                    } catch (Throwable ignored) {
+                    ItemStack head = ItemUtil.fromGui(plugin, "category_top_entry",
+                            "%place%", place,
+                            "%target%", name,
+                            "%score%", score,
+                            "%likes%", likes,
+                            "%dislikes%", dislikes,
+                            "%votes%", votes,
+                            "%category%", categoryText(category)
+                    );
+                    if (head == null || head.getType() == Material.AIR) {
+                        head = new ItemStack(Material.PLAYER_HEAD);
                     }
 
-                    head.setItemMeta(sm);
+                    ItemMeta itemMeta = head.getItemMeta();
+                    if (itemMeta instanceof SkullMeta) {
+                        SkullMeta sm = (SkullMeta) itemMeta;
+                        try {
+                            OfflinePlayer off = Bukkit.getOfflinePlayer(rep.getUuid());
+                            sm.setOwningPlayer(off);
+                        } catch (Throwable ignored) {
+                        }
+                        head.setItemMeta(sm);
+                    }
                     inventory.setItem(i, head);
                     slotTargets.put(i, rep.getUuid());
                     slotNames.put(i, name);
@@ -137,8 +147,11 @@ public final class CategoryTopGui extends AbstractGui {
             return;
         }
 
-        if (rawSlot < 0 || rawSlot >= 45) return;
-        if (clicked == null || clicked.getType() != Material.PLAYER_HEAD) return;
+        int pageSize = plugin.getConfig().getInt("gui.categoryTop.pageSize", 45);
+        if (pageSize < 1) pageSize = 45;
+        int contentSlots = Math.min(pageSize, Math.max(0, inventory.getSize() - 9));
+
+        if (rawSlot < 0 || rawSlot >= contentSlots) return;
         if (!slotTargets.containsKey(rawSlot)) return;
 
         UUID target = slotTargets.get(rawSlot);
@@ -148,10 +161,10 @@ public final class CategoryTopGui extends AbstractGui {
         Bukkit.getScheduler().runTask(plugin, () -> plugin.getGuiService().openProfile(player, target, name));
     }
 
-    private String categoryRu(TopCategory c) {
-        if (c == TopCategory.LIKES) return "Лайки";
-        if (c == TopCategory.DISLIKES) return "Дизлайки";
-        if (c == TopCategory.VOTES) return "Голоса";
-        return "Рейтинг";
+    private String categoryText(TopCategory c) {
+        if (c == TopCategory.LIKES) return Colors.guiText(plugin, "text.categories.likes", "Likes");
+        if (c == TopCategory.DISLIKES) return Colors.guiText(plugin, "text.categories.dislikes", "Dislikes");
+        if (c == TopCategory.VOTES) return Colors.guiText(plugin, "text.categories.votes", "Votes");
+        return Colors.guiText(plugin, "text.categories.score", "Score");
     }
 }

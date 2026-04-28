@@ -1,5 +1,5 @@
 name: RefontSocial
-version: '1.3'
+version: '1.4'
 main: ru.rizonchik.refontsocial.RefontSocial
 api-version: '1.16'
 softdepend: [PlaceholderAPI]

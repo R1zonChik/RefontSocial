@@ -114,19 +114,22 @@ public final class YamlStorage implements Storage {
 
             Comparator<PlayerRep> cmp;
             if (category == TopCategory.LIKES) {
-                cmp = Comparator.comparingInt(PlayerRep::getLikes).reversed()
-                        .thenComparingDouble(PlayerRep::getScore).reversed()
-                        .thenComparingInt(PlayerRep::getVotes).reversed();
+                cmp = Comparator.comparingInt(PlayerRep::getLikes)
+                        .thenComparingDouble(PlayerRep::getScore)
+                        .thenComparingInt(PlayerRep::getVotes)
+                        .reversed();
             } else if (category == TopCategory.DISLIKES) {
                 cmp = Comparator.comparingInt(PlayerRep::getDislikes).reversed()
                         .thenComparingDouble(PlayerRep::getScore)
-                        .thenComparingInt(PlayerRep::getVotes).reversed();
+                        .thenComparing(Comparator.comparingInt(PlayerRep::getVotes).reversed());
             } else if (category == TopCategory.VOTES) {
-                cmp = Comparator.comparingInt(PlayerRep::getVotes).reversed()
-                        .thenComparingDouble(PlayerRep::getScore).reversed();
+                cmp = Comparator.comparingInt(PlayerRep::getVotes)
+                        .thenComparingDouble(PlayerRep::getScore)
+                        .reversed();
             } else {
-                cmp = Comparator.comparingDouble(PlayerRep::getScore).reversed()
-                        .thenComparingInt(PlayerRep::getVotes).reversed();
+                cmp = Comparator.comparingDouble(PlayerRep::getScore)
+                        .thenComparingInt(PlayerRep::getVotes)
+                        .reversed();
             }
 
             List<PlayerRep> sorted = list.stream().sorted(cmp).collect(Collectors.toList());
@@ -185,7 +188,7 @@ public final class YamlStorage implements Storage {
                 yaml.set(votePath + ".lastTime", timeMillis);
 
                 addTagCount(target, existingReason, -1);
-                addVoteLog(target, voter, null, value, "(removed)", timeMillis);
+                addVoteLog(target, voter, null, value, null, timeMillis);
 
                 result = VoteResult.REMOVED;
             } else {

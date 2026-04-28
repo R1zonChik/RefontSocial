@@ -19,14 +19,26 @@ public final class Colors {
 
     public static String prefix(JavaPlugin plugin) {
         YamlConfiguration msg = YamlUtil.messages(plugin);
-        String p = msg.getString("prefix", "§8[RS] §r");
-        return color(p);
+        if (!plugin.getConfig().getBoolean("plugin.prefix.enabled", true)) {
+            return "";
+        }
+
+        String p = plugin.getConfig().getString("plugin.prefix.text", null);
+        if (p == null) {
+            p = msg.getString("prefix", "");
+        }
+
+        return color(p.replace("%plugin_name%", displayName(plugin)));
+    }
+
+    public static String displayName(JavaPlugin plugin) {
+        return color(plugin.getConfig().getString("plugin.displayName", "Social rating"));
     }
 
     public static String msg(JavaPlugin plugin, String key, String... replace) {
         YamlConfiguration msg = YamlUtil.messages(plugin);
-        String s = msg.getString(key, "§cMissing message: " + key);
-        s = s.replace("%prefix%", prefix(plugin));
+        String s = msg.getString(key, "&cMissing message: " + key);
+        s = applyCommon(plugin, s);
         if (replace != null) {
             for (int i = 0; i + 1 < replace.length; i += 2) {
                 s = s.replace(replace[i], replace[i + 1]);
@@ -40,8 +52,41 @@ public final class Colors {
         List<String> list = msg.getStringList(key);
         if (list == null || list.isEmpty()) return;
         for (String s : list) {
-            sender.sendMessage(color(s.replace("%prefix%", prefix(plugin))));
+            sender.sendMessage(color(applyCommon(plugin, s)));
         }
+    }
+
+    public static String guiText(JavaPlugin plugin, String key, String fallback, String... replace) {
+        YamlConfiguration gui = YamlUtil.gui(plugin);
+        String s = gui.getString(key, fallback);
+        s = applyCommon(plugin, s);
+        if (replace != null) {
+            for (int i = 0; i + 1 < replace.length; i += 2) {
+                s = s.replace(replace[i], replace[i + 1]);
+            }
+        }
+        return color(s);
+    }
+
+    public static List<String> guiTextList(JavaPlugin plugin, String key, String... replace) {
+        YamlConfiguration gui = YamlUtil.gui(plugin);
+        List<String> raw = gui.getStringList(key);
+        for (int i = 0; i < raw.size(); i++) {
+            String s = applyCommon(plugin, raw.get(i));
+            if (replace != null) {
+                for (int j = 0; j + 1 < replace.length; j += 2) {
+                    s = s.replace(replace[j], replace[j + 1]);
+                }
+            }
+            raw.set(i, color(s));
+        }
+        return raw;
+    }
+
+    public static String applyCommon(JavaPlugin plugin, String s) {
+        if (s == null) return "";
+        return s.replace("%prefix%", prefix(plugin))
+                .replace("%plugin_name%", displayName(plugin));
     }
 
     public static String color(String s) {

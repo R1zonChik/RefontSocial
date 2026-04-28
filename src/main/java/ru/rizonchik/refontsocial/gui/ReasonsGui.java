@@ -28,13 +28,13 @@ public final class ReasonsGui extends AbstractGui {
         this.plugin = plugin;
         this.service = service;
         this.target = target;
-        this.targetName = (targetName != null ? targetName : "Игрок");
+        this.targetName = (targetName != null ? targetName : Colors.guiText(plugin, "text.playerFallback", "Player"));
         this.like = like;
     }
 
     @Override
     public void open(Player player) {
-        String title = plugin.getConfig().getString("gui.reasons.title", "Причина");
+        String title = Colors.color(plugin.getConfig().getString("gui.reasons.title", "Reason"));
         int size = plugin.getConfig().getInt("gui.reasons.size", 54);
         if (size < 9) size = 54;
         if (size % 9 != 0) size = 54;
@@ -62,14 +62,16 @@ public final class ReasonsGui extends AbstractGui {
             if (meta != null) {
                 String name = meta.getDisplayName();
                 if (name == null || name.trim().isEmpty() || name.equals(" ")) {
-                    meta.setDisplayName("§f" + display);
+                    meta.setDisplayName(Colors.guiText(plugin, "text.reasonFallbackName", "&f%reason%", "%reason%", display));
                 }
 
                 List<String> lore = meta.getLore();
                 if (lore == null) lore = new ArrayList<>();
-                lore.add("§7Нажми, чтобы выбрать");
-                lore.add("§7Игрок: §f" + targetName);
-                lore.add(like ? "§7Оценка: §aлайк" : "§7Оценка: §cдизлайк");
+                lore.addAll(Colors.guiTextList(plugin, "text.reasonExtraLore",
+                        "%target%", targetName,
+                        "%vote_type%", like
+                                ? Colors.guiText(plugin, "text.voteTypes.like", "like")
+                                : Colors.guiText(plugin, "text.voteTypes.dislike", "dislike")));
                 meta.setLore(lore);
 
                 it.setItemMeta(meta);

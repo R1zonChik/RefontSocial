@@ -18,6 +18,9 @@ public final class ItemUtil {
         YamlConfiguration gui = YamlUtil.gui(plugin);
 
         String base = "items." + key;
+        if (!gui.contains(base)) {
+            base = key;
+        }
         String matName = gui.getString(base + ".material", "PAPER");
         Material mat = Material.matchMaterial(matName);
         if (mat == null) mat = Material.PAPER;
@@ -27,14 +30,14 @@ public final class ItemUtil {
         if (meta == null) return item;
 
         String name = gui.getString(base + ".name", " ");
-        name = apply(name, replace);
+        name = Colors.applyCommon(plugin, apply(name, replace));
         meta.setDisplayName(Colors.color(name));
 
         List<String> loreRaw = gui.getStringList(base + ".lore");
         if (loreRaw != null && !loreRaw.isEmpty()) {
             List<String> lore = new ArrayList<>();
             for (String s : loreRaw) {
-                lore.add(Colors.color(apply(s, replace)));
+                lore.add(Colors.color(Colors.applyCommon(plugin, apply(s, replace))));
             }
             meta.setLore(lore);
         }
